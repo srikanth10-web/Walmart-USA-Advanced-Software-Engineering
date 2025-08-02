@@ -1,0 +1,196 @@
+@startuml DataProcessorPipeline
+
+!theme plain
+skinparam classAttributeIconSize 0
+skinparam classFontSize 12
+skinparam classFontName Arial
+skinparam packageFontSize 14
+skinparam packageFontName Arial-Bold
+
+title Data Processor Pipeline - UML Class Diagram
+
+' ============================================================================
+' ENUMS (Already exist according to requirements)
+' ============================================================================
+
+enum ModeIdentifier {
+    DUMP
+    PASSTHROUGH
+    VALIDATE
+}
+
+enum DatabaseIdentifier {
+    POSTGRES
+    REDIS
+    ELASTIC
+}
+
+' ============================================================================
+' DATA ABSTRACTION (Already exists according to requirements)
+' ============================================================================
+
+class DataPoint {
+    + data: Object
+    + timestamp: Date
+    + DataPoint(data: Object)
+}
+
+' ============================================================================
+' CORE INTERFACES
+' ============================================================================
+
+interface IDatabase {
+    + connect(): void
+    + insert(dataPoint: DataPoint): Object
+    + validate(dataPoint: DataPoint): ValidationResult
+    + getIdentifier(): DatabaseIdentifier
+}
+
+interface IProcessingMode {
+    + process(dataPoint: DataPoint, database: IDatabase): Object
+    + getIdentifier(): ModeIdentifier
+}
+
+' ============================================================================
+' DATABASE IMPLEMENTATIONS
+' ============================================================================
+
+class PostgresDatabase {
+    + connect(): void
+    + insert(dataPoint: DataPoint): Object
+    + validate(dataPoint: DataPoint): ValidationResult
+    + getIdentifier(): DatabaseIdentifier
+}
+
+class RedisDatabase {
+    + connect(): void
+    + insert(dataPoint: DataPoint): Object
+    + validate(dataPoint: DataPoint): ValidationResult
+    + getIdentifier(): DatabaseIdentifier
+}
+
+class ElasticDatabase {
+    + connect(): void
+    + insert(dataPoint: DataPoint): Object
+    + validate(dataPoint: DataPoint): ValidationResult
+    + getIdentifier(): DatabaseIdentifier
+}
+
+' ============================================================================
+' PROCESSING MODE IMPLEMENTATIONS
+' ============================================================================
+
+class DumpMode {
+    + process(dataPoint: DataPoint, database: IDatabase): Object
+    + getIdentifier(): ModeIdentifier
+}
+
+class PassthroughMode {
+    + process(dataPoint: DataPoint, database: IDatabase): Object
+    + getIdentifier(): ModeIdentifier
+}
+
+class ValidateMode {
+    + process(dataPoint: DataPoint, database: IDatabase): Object
+    + getIdentifier(): ModeIdentifier
+}
+
+' ============================================================================
+' FACTORY CLASSES
+' ============================================================================
+
+class DatabaseFactory {
+    + {static} createDatabase(databaseIdentifier: DatabaseIdentifier): IDatabase
+}
+
+class ProcessingModeFactory {
+    + {static} createMode(modeIdentifier: ModeIdentifier): IProcessingMode
+}
+
+' ============================================================================
+' MAIN DATA PROCESSOR
+' ============================================================================
+
+class DataProcessor {
+    - currentMode: IProcessingMode
+    - currentDatabase: IDatabase
+    + configure(modeIdentifier: ModeIdentifier, databaseIdentifier: DatabaseIdentifier): void
+    + process(dataPoint: DataPoint): Object
+    + getCurrentConfiguration(): Object
+}
+
+' ============================================================================
+' RELATIONSHIPS
+' ============================================================================
+
+' Inheritance relationships
+PostgresDatabase ..|> IDatabase
+RedisDatabase ..|> IDatabase
+ElasticDatabase ..|> IDatabase
+
+DumpMode ..|> IProcessingMode
+PassthroughMode ..|> IProcessingMode
+ValidateMode ..|> IProcessingMode
+
+' Composition relationships
+DataProcessor *-- IProcessingMode : currentMode
+DataProcessor *-- IDatabase : currentDatabase
+
+' Dependency relationships
+DataProcessor ..> ProcessingModeFactory : uses
+DataProcessor ..> DatabaseFactory : uses
+DataProcessor ..> DataPoint : processes
+DataProcessor ..> ModeIdentifier : uses
+DataProcessor ..> DatabaseIdentifier : uses
+
+' Factory relationships
+ProcessingModeFactory ..> IProcessingMode : creates
+DatabaseFactory ..> IDatabase : creates
+
+' ============================================================================
+' NOTES AND COMMENTS
+' ============================================================================
+
+note top of DataProcessor
+    Main orchestrator class that:
+    - Configures processing mode and database
+    - Processes data points
+    - Manages current state
+end note
+
+note top of IDatabase
+    Abstract interface defining
+    database operations contract
+end note
+
+note top of IProcessingMode
+    Abstract interface defining
+    processing mode contract
+end note
+
+note top of DatabaseFactory
+    Factory pattern implementation
+    for creating database instances
+end note
+
+note top of ProcessingModeFactory
+    Factory pattern implementation
+    for creating mode instances
+end note
+
+note right of DumpMode
+    Simply drops the data
+    (no operation performed)
+end note
+
+note right of PassthroughMode
+    Inserts data directly
+    into the database
+end note
+
+note right of ValidateMode
+    Validates data first,
+    then inserts if valid
+end note
+
+@enduml 

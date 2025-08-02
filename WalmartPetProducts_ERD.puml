@@ -1,0 +1,356 @@
+@startuml WalmartPetProductsERD
+
+!theme plain
+skinparam classAttributeIconSize 0
+skinparam classFontSize 10
+skinparam classFontName Arial
+skinparam packageFontSize 12
+skinparam packageFontName Arial-Bold
+
+title Walmart Pet Products Database - Entity Relationship Diagram (ERD)
+
+' ============================================================================
+' CORE ENTITY TABLES
+' ============================================================================
+
+package "Core Entities" {
+    entity "manufacturers" {
+        * manufacturer_id : INT (PK)
+        --
+        * manufacturer_name : VARCHAR(255)
+        contact_email : VARCHAR(255)
+        phone : VARCHAR(20)
+        address_line1 : VARCHAR(255)
+        address_line2 : VARCHAR(255)
+        city : VARCHAR(100)
+        state : VARCHAR(50)
+        zip_code : VARCHAR(20)
+        country : VARCHAR(50)
+        is_active : BOOLEAN
+        created_at : TIMESTAMP
+        updated_at : TIMESTAMP
+    }
+
+    entity "animals" {
+        * animal_id : INT (PK)
+        --
+        * animal_name : VARCHAR(100)
+        species : VARCHAR(100)
+        description : TEXT
+        average_lifespan_years : INT
+        is_active : BOOLEAN
+        created_at : TIMESTAMP
+    }
+
+    entity "product_categories" {
+        * category_id : INT (PK)
+        --
+        * category_name : VARCHAR(100)
+        description : TEXT
+        is_active : BOOLEAN
+        created_at : TIMESTAMP
+    }
+}
+
+' ============================================================================
+' PRODUCT TABLES
+' ============================================================================
+
+package "Products" {
+    entity "products" {
+        * product_id : INT (PK)
+        --
+        * sku : VARCHAR(50) (UK)
+        * product_name : VARCHAR(255)
+        * category_id : INT (FK)
+        * manufacturer_id : INT (FK)
+        * base_price : DECIMAL(10,2)
+        description : TEXT
+        is_active : BOOLEAN
+        created_at : TIMESTAMP
+        updated_at : TIMESTAMP
+    }
+
+    entity "pet_food_products" {
+        * product_id : INT (PK)
+        --
+        * weight : DECIMAL(8,2)
+        weight_unit : ENUM
+        * flavor : VARCHAR(100)
+        target_health_condition : VARCHAR(255)
+        ingredients : TEXT
+        nutritional_info : TEXT
+        created_at : TIMESTAMP
+        updated_at : TIMESTAMP
+    }
+
+    entity "pet_toy_products" {
+        * product_id : INT (PK)
+        --
+        * material : VARCHAR(100)
+        durability : ENUM
+        size_category : ENUM
+        age_appropriate : VARCHAR(100)
+        safety_notes : TEXT
+        created_at : TIMESTAMP
+        updated_at : TIMESTAMP
+    }
+
+    entity "pet_apparel_products" {
+        * product_id : INT (PK)
+        --
+        * color : VARCHAR(50)
+        * size : ENUM
+        * care_instructions : TEXT
+        material_type : VARCHAR(100)
+        weather_appropriate : ENUM
+        created_at : TIMESTAMP
+        updated_at : TIMESTAMP
+    }
+}
+
+' ============================================================================
+' RELATIONSHIP TABLES
+' ============================================================================
+
+package "Relationships" {
+    entity "product_animal_associations" {
+        * association_id : INT (PK)
+        --
+        * product_id : INT (FK)
+        * animal_id : INT (FK)
+        is_primary_target : BOOLEAN
+        created_at : TIMESTAMP
+    }
+}
+
+' ============================================================================
+' CUSTOMER AND TRANSACTION TABLES
+' ============================================================================
+
+package "Customer & Sales" {
+    entity "customers" {
+        * customer_id : INT (PK)
+        --
+        * customer_number : VARCHAR(50) (UK)
+        * first_name : VARCHAR(100)
+        * last_name : VARCHAR(100)
+        * email : VARCHAR(255) (UK)
+        phone : VARCHAR(20)
+        address_line1 : VARCHAR(255)
+        address_line2 : VARCHAR(255)
+        city : VARCHAR(100)
+        state : VARCHAR(50)
+        zip_code : VARCHAR(20)
+        country : VARCHAR(50)
+        loyalty_member : BOOLEAN
+        loyalty_points : INT
+        is_active : BOOLEAN
+        created_at : TIMESTAMP
+        updated_at : TIMESTAMP
+    }
+
+    entity "transactions" {
+        * transaction_id : INT (PK)
+        --
+        * transaction_number : VARCHAR(50) (UK)
+        * customer_id : INT (FK)
+        transaction_date : TIMESTAMP
+        * subtotal : DECIMAL(10,2)
+        tax_amount : DECIMAL(10,2)
+        discount_amount : DECIMAL(10,2)
+        * total_amount : DECIMAL(10,2)
+        payment_method : VARCHAR(50)
+        transaction_status : ENUM
+        notes : TEXT
+        created_at : TIMESTAMP
+        updated_at : TIMESTAMP
+    }
+
+    entity "transaction_items" {
+        * transaction_item_id : INT (PK)
+        --
+        * transaction_id : INT (FK)
+        * product_id : INT (FK)
+        * quantity : INT
+        * unit_price : DECIMAL(10,2)
+        * total_price : DECIMAL(10,2)
+        discount_amount : DECIMAL(10,2)
+        created_at : TIMESTAMP
+    }
+}
+
+' ============================================================================
+' LOCATION AND SHIPMENT TABLES
+' ============================================================================
+
+package "Location & Shipments" {
+    entity "walmart_locations" {
+        * location_id : INT (PK)
+        --
+        * location_name : VARCHAR(255)
+        * zip_code : VARCHAR(20)
+        address_line1 : VARCHAR(255)
+        address_line2 : VARCHAR(255)
+        city : VARCHAR(100)
+        state : VARCHAR(50)
+        phone : VARCHAR(20)
+        store_type : ENUM
+        is_active : BOOLEAN
+        created_at : TIMESTAMP
+        updated_at : TIMESTAMP
+    }
+
+    entity "shipments" {
+        * shipment_id : INT (PK)
+        --
+        * shipment_number : VARCHAR(50) (UK)
+        * origin_location_id : INT (FK)
+        * destination_location_id : INT (FK)
+        * shipment_date : DATE
+        expected_delivery_date : DATE
+        actual_delivery_date : DATE
+        shipment_status : ENUM
+        carrier : VARCHAR(100)
+        tracking_number : VARCHAR(100)
+        total_weight : DECIMAL(10,2)
+        shipping_cost : DECIMAL(10,2)
+        notes : TEXT
+        created_at : TIMESTAMP
+        updated_at : TIMESTAMP
+    }
+
+    entity "shipment_items" {
+        * shipment_item_id : INT (PK)
+        --
+        * shipment_id : INT (FK)
+        * product_id : INT (FK)
+        * quantity : INT
+        unit_weight : DECIMAL(8,2)
+        total_weight : DECIMAL(10,2)
+        notes : TEXT
+        created_at : TIMESTAMP
+    }
+}
+
+' ============================================================================
+' INVENTORY TRACKING
+' ============================================================================
+
+package "Inventory" {
+    entity "inventory" {
+        * inventory_id : INT (PK)
+        --
+        * location_id : INT (FK)
+        * product_id : INT (FK)
+        quantity_on_hand : INT
+        quantity_reserved : INT
+        reorder_point : INT
+        max_stock_level : INT
+        last_restocked_date : TIMESTAMP
+        last_updated : TIMESTAMP
+    }
+}
+
+' ============================================================================
+' RELATIONSHIPS
+' ============================================================================
+
+' Core Entity Relationships
+products }o--|| product_categories : "categorized as"
+products }o--|| manufacturers : "manufactured by"
+
+' Product Type Relationships (Inheritance)
+pet_food_products ..|> products : "extends"
+pet_toy_products ..|> products : "extends"
+pet_apparel_products ..|> products : "extends"
+
+' Product-Animal Relationships
+product_animal_associations }o--|| products : "associates"
+product_animal_associations }o--|| animals : "associates"
+
+' Customer & Transaction Relationships
+transactions }o--|| customers : "placed by"
+transaction_items }o--|| transactions : "part of"
+transaction_items }o--|| products : "contains"
+
+' Location & Shipment Relationships
+shipments }o--|| walmart_locations : "origin"
+shipments }o--|| walmart_locations : "destination"
+shipment_items }o--|| shipments : "part of"
+shipment_items }o--|| products : "contains"
+
+' Inventory Relationships
+inventory }o--|| walmart_locations : "located at"
+inventory }o--|| products : "tracks"
+
+' ============================================================================
+' NOTES AND COMMENTS
+' ============================================================================
+
+note top of products
+    Base product table with
+    common attributes for
+    all product types
+end note
+
+note top of pet_food_products
+    Specific attributes for
+    pet food: weight, flavor,
+    target health condition
+end note
+
+note top of pet_toy_products
+    Specific attributes for
+    pet toys: material,
+    durability, size
+end note
+
+note top of pet_apparel_products
+    Specific attributes for
+    pet apparel: color, size,
+    care instructions
+end note
+
+note top of product_animal_associations
+    Many-to-many relationship
+    between products and
+    target animals
+end note
+
+note top of transactions
+    Customer purchase
+    transactions with
+    multiple products
+end note
+
+note top of shipments
+    Shipments between
+    Walmart locations
+    with product quantities
+end note
+
+note top of inventory
+    Real-time inventory
+    tracking at each
+    location
+end note
+
+' ============================================================================
+' REQUIREMENTS VERIFICATION
+' ============================================================================
+
+note bottom of products
+    ✓ Pet food: name, manufacturer, weight, flavor, target health condition
+    ✓ Pet toys: material, name, manufacturer, durability
+    ✓ Pet apparel: color, manufacturer, size, name, care instructions
+    ✓ Each product associated with one or more animals
+    ✓ Each product associated with a manufacturer
+    ✓ Customer names and email addresses
+    ✓ Customers can make transactions to purchase one or more products
+    ✓ Each transaction stores date and products involved
+    ✓ Walmart locations with name and zip code
+    ✓ Shipments with origin, destination, and products with quantities
+end note
+
+@enduml 

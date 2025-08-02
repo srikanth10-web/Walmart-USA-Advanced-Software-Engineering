@@ -1,0 +1,222 @@
+UML CLASS DIAGRAM - DATA PROCESSOR PIPELINE
+============================================
+
+REQUIREMENTS IMPLEMENTED:
+- Configure method with ModeIdentifier and DatabaseIdentifier ✓
+- Three modes: Dump, Passthrough, Validate ✓
+- Three databases: Postgres, Redis, Elastic ✓
+- Process method that accepts DataPoint ✓
+- Abstract design focusing on structure ✓
+
+CLASS STRUCTURE:
+===============
+
+1. ENUMS (Already exist):
+-------------------------
+ModeIdentifier {
+    DUMP
+    PASSTHROUGH
+    VALIDATE
+}
+
+DatabaseIdentifier {
+    POSTGRES
+    REDIS
+    ELASTIC
+}
+
+2. DATA ABSTRACTION (Already exists):
+-------------------------------------
+DataPoint {
+    + data: Object
+    + timestamp: Date
+    + DataPoint(data: Object)
+}
+
+3. CORE INTERFACES:
+-------------------
+IDatabase {
+    + connect(): void
+    + insert(dataPoint: DataPoint): Object
+    + validate(dataPoint: DataPoint): ValidationResult
+    + getIdentifier(): DatabaseIdentifier
+}
+
+IProcessingMode {
+    + process(dataPoint: DataPoint, database: IDatabase): Object
+    + getIdentifier(): ModeIdentifier
+}
+
+4. DATABASE IMPLEMENTATIONS:
+----------------------------
+PostgresDatabase {
+    + connect(): void
+    + insert(dataPoint: DataPoint): Object
+    + validate(dataPoint: DataPoint): ValidationResult
+    + getIdentifier(): DatabaseIdentifier
+}
+
+RedisDatabase {
+    + connect(): void
+    + insert(dataPoint: DataPoint): Object
+    + validate(dataPoint: DataPoint): ValidationResult
+    + getIdentifier(): DatabaseIdentifier
+}
+
+ElasticDatabase {
+    + connect(): void
+    + insert(dataPoint: DataPoint): Object
+    + validate(dataPoint: DataPoint): ValidationResult
+    + getIdentifier(): DatabaseIdentifier
+}
+
+5. PROCESSING MODE IMPLEMENTATIONS:
+-----------------------------------
+DumpMode {
+    + process(dataPoint: DataPoint, database: IDatabase): Object
+    + getIdentifier(): ModeIdentifier
+}
+
+PassthroughMode {
+    + process(dataPoint: DataPoint, database: IDatabase): Object
+    + getIdentifier(): ModeIdentifier
+}
+
+ValidateMode {
+    + process(dataPoint: DataPoint, database: IDatabase): Object
+    + getIdentifier(): ModeIdentifier
+}
+
+6. FACTORY CLASSES:
+-------------------
+DatabaseFactory {
+    + {static} createDatabase(databaseIdentifier: DatabaseIdentifier): IDatabase
+}
+
+ProcessingModeFactory {
+    + {static} createMode(modeIdentifier: ModeIdentifier): IProcessingMode
+}
+
+7. MAIN DATA PROCESSOR:
+-----------------------
+DataProcessor {
+    - currentMode: IProcessingMode
+    - currentDatabase: IDatabase
+    + configure(modeIdentifier: ModeIdentifier, databaseIdentifier: DatabaseIdentifier): void
+    + process(dataPoint: DataPoint): Object
+    + getCurrentConfiguration(): Object
+}
+
+RELATIONSHIPS:
+==============
+
+INHERITANCE (implements):
+- PostgresDatabase implements IDatabase
+- RedisDatabase implements IDatabase
+- ElasticDatabase implements IDatabase
+- DumpMode implements IProcessingMode
+- PassthroughMode implements IProcessingMode
+- ValidateMode implements IProcessingMode
+
+COMPOSITION (has-a):
+- DataProcessor has-a IProcessingMode (currentMode)
+- DataProcessor has-a IDatabase (currentDatabase)
+
+DEPENDENCY (uses):
+- DataProcessor uses ProcessingModeFactory
+- DataProcessor uses DatabaseFactory
+- DataProcessor processes DataPoint
+- DataProcessor uses ModeIdentifier
+- DataProcessor uses DatabaseIdentifier
+
+FACTORY RELATIONSHIPS:
+- ProcessingModeFactory creates IProcessingMode implementations
+- DatabaseFactory creates IDatabase implementations
+
+DESIGN PATTERNS USED:
+====================
+
+1. STRATEGY PATTERN:
+   - IProcessingMode interface with different implementations
+   - Allows switching between processing strategies at runtime
+
+2. FACTORY PATTERN:
+   - DatabaseFactory creates database instances
+   - ProcessingModeFactory creates mode instances
+   - Encapsulates object creation logic
+
+3. INTERFACE SEGREGATION:
+   - Clean interfaces for databases and processing modes
+   - Clients only depend on methods they use
+
+4. DEPENDENCY INVERSION:
+   - DataProcessor depends on abstractions (interfaces)
+   - Not on concrete implementations
+
+BEHAVIOR SPECIFICATION:
+======================
+
+DUMP MODE:
+- Simply drops the data (no operation performed)
+- Returns null or void
+
+PASSTHROUGH MODE:
+- Inserts data directly into the current database
+- No validation performed
+
+VALIDATE MODE:
+- First validates data against the current database
+- If validation passes, inserts the data
+- If validation fails, throws an error
+
+DATABASE OPERATIONS:
+- connect(): Establishes connection to the database
+- insert(): Stores data in the database
+- validate(): Checks data against database rules/schema
+- getIdentifier(): Returns the database type identifier
+
+CONFIGURATION FLOW:
+==================
+1. DataProcessor.configure(modeId, dbId) is called
+2. ProcessingModeFactory.createMode(modeId) creates mode instance
+3. DatabaseFactory.createDatabase(dbId) creates database instance
+4. Database.connect() establishes connection
+5. DataProcessor stores references to mode and database
+
+PROCESSING FLOW:
+================
+1. DataProcessor.process(dataPoint) is called
+2. Current mode.process(dataPoint, currentDatabase) is invoked
+3. Mode-specific logic is executed:
+   - Dump: No operation
+   - Passthrough: database.insert(dataPoint)
+   - Validate: database.validate(dataPoint) then database.insert(dataPoint)
+4. Result is returned to caller
+
+EXTENSIBILITY:
+==============
+- New processing modes can be added by implementing IProcessingMode
+- New databases can be added by implementing IDatabase
+- Factories can be extended to support new types
+- No modification to existing code required (Open/Closed Principle)
+
+ERROR HANDLING:
+==============
+- Validation failures throw exceptions in ValidateMode
+- Configuration errors throw exceptions in configure() method
+- Database connection failures handled in connect() method
+- Process method validates configuration before processing
+
+PERFORMANCE CONSIDERATIONS:
+==========================
+- Mode switching is O(1) - instant
+- Database switching involves connection management
+- Processing time depends on mode and database implementation
+- Factory pattern provides efficient object creation
+
+SECURITY CONSIDERATIONS:
+========================
+- Database connections should be secured
+- Data validation prevents invalid data insertion
+- Error messages should not expose sensitive information
+- Access control should be implemented at database level 

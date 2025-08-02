@@ -1,0 +1,529 @@
+@startuml WalmartPetDepartmentERD
+
+!theme plain
+skinparam classAttributeIconSize 0
+skinparam classFontSize 10
+skinparam classFontName Arial
+skinparam packageFontSize 12
+skinparam packageFontName Arial-Bold
+
+title Walmart Pet Department - Entity Relationship Diagram (ERD)
+
+' ============================================================================
+' CORE ENTITY TABLES
+' ============================================================================
+
+package "Core Entities" {
+    entity "products" {
+        * product_id : INT (PK)
+        --
+        * sku : VARCHAR(50) (UK)
+        * product_name : VARCHAR(255)
+        description : TEXT
+        brand_id : INT (FK)
+        category_id : INT (FK)
+        subcategory_id : INT (FK)
+        weight : DECIMAL(8,2)
+        weight_unit : ENUM
+        dimensions : VARCHAR(100)
+        is_active : BOOLEAN
+        created_at : TIMESTAMP
+        updated_at : TIMESTAMP
+    }
+
+    entity "categories" {
+        * category_id : INT (PK)
+        --
+        * category_name : VARCHAR(100)
+        description : TEXT
+        parent_category_id : INT (FK)
+        is_active : BOOLEAN
+        created_at : TIMESTAMP
+    }
+
+    entity "subcategories" {
+        * subcategory_id : INT (PK)
+        --
+        * subcategory_name : VARCHAR(100)
+        * category_id : INT (FK)
+        description : TEXT
+        is_active : BOOLEAN
+        created_at : TIMESTAMP
+    }
+
+    entity "brands" {
+        * brand_id : INT (PK)
+        --
+        * brand_name : VARCHAR(100)
+        description : TEXT
+        website : VARCHAR(255)
+        contact_email : VARCHAR(255)
+        is_active : BOOLEAN
+        created_at : TIMESTAMP
+    }
+
+    entity "pet_types" {
+        * pet_type_id : INT (PK)
+        --
+        * pet_type_name : VARCHAR(50)
+        description : TEXT
+        average_lifespan_years : INT
+        is_active : BOOLEAN
+        created_at : TIMESTAMP
+    }
+
+    entity "breeds" {
+        * breed_id : INT (PK)
+        --
+        * breed_name : VARCHAR(100)
+        * pet_type_id : INT (FK)
+        description : TEXT
+        average_weight : DECIMAL(6,2)
+        weight_unit : ENUM
+        is_active : BOOLEAN
+        created_at : TIMESTAMP
+    }
+}
+
+' ============================================================================
+' INVENTORY AND PRICING TABLES
+' ============================================================================
+
+package "Inventory & Pricing" {
+    entity "inventory" {
+        * inventory_id : INT (PK)
+        --
+        * product_id : INT (FK)
+        * store_id : INT (FK)
+        quantity_on_hand : INT
+        quantity_reserved : INT
+        reorder_point : INT
+        max_stock_level : INT
+        last_restocked_date : TIMESTAMP
+        last_updated : TIMESTAMP
+    }
+
+    entity "product_pricing" {
+        * pricing_id : INT (PK)
+        --
+        * product_id : INT (FK)
+        * store_id : INT (FK)
+        * regular_price : DECIMAL(10,2)
+        sale_price : DECIMAL(10,2)
+        cost_price : DECIMAL(10,2)
+        markup_percentage : DECIMAL(5,2)
+        price_effective_date : TIMESTAMP
+        price_end_date : TIMESTAMP
+        is_active : BOOLEAN
+        created_at : TIMESTAMP
+    }
+}
+
+' ============================================================================
+' STORE AND LOCATION TABLES
+' ============================================================================
+
+package "Store Management" {
+    entity "stores" {
+        * store_id : INT (PK)
+        --
+        * store_number : VARCHAR(20) (UK)
+        * store_name : VARCHAR(255)
+        * address_line1 : VARCHAR(255)
+        address_line2 : VARCHAR(255)
+        * city : VARCHAR(100)
+        * state : VARCHAR(50)
+        * zip_code : VARCHAR(20)
+        country : VARCHAR(50)
+        phone : VARCHAR(20)
+        email : VARCHAR(255)
+        store_manager : VARCHAR(255)
+        store_type : ENUM
+        is_active : BOOLEAN
+        created_at : TIMESTAMP
+    }
+
+    entity "store_departments" {
+        * department_id : INT (PK)
+        --
+        * store_id : INT (FK)
+        * department_name : VARCHAR(100)
+        * department_code : VARCHAR(10)
+        manager_name : VARCHAR(255)
+        is_active : BOOLEAN
+        created_at : TIMESTAMP
+    }
+}
+
+' ============================================================================
+' CUSTOMER AND SALES TABLES
+' ============================================================================
+
+package "Customer & Sales" {
+    entity "customers" {
+        * customer_id : INT (PK)
+        --
+        * customer_number : VARCHAR(50) (UK)
+        * first_name : VARCHAR(100)
+        * last_name : VARCHAR(100)
+        email : VARCHAR(255) (UK)
+        phone : VARCHAR(20)
+        date_of_birth : DATE
+        address_line1 : VARCHAR(255)
+        address_line2 : VARCHAR(255)
+        city : VARCHAR(100)
+        state : VARCHAR(50)
+        zip_code : VARCHAR(20)
+        country : VARCHAR(50)
+        loyalty_member : BOOLEAN
+        loyalty_points : INT
+        is_active : BOOLEAN
+        created_at : TIMESTAMP
+        updated_at : TIMESTAMP
+    }
+
+    entity "customer_pets" {
+        * pet_id : INT (PK)
+        --
+        * customer_id : INT (FK)
+        * pet_name : VARCHAR(100)
+        * pet_type_id : INT (FK)
+        breed_id : INT (FK)
+        birth_date : DATE
+        weight : DECIMAL(6,2)
+        weight_unit : ENUM
+        color : VARCHAR(100)
+        microchip_number : VARCHAR(50)
+        is_active : BOOLEAN
+        created_at : TIMESTAMP
+    }
+
+    entity "orders" {
+        * order_id : INT (PK)
+        --
+        * order_number : VARCHAR(50) (UK)
+        customer_id : INT (FK)
+        * store_id : INT (FK)
+        order_date : TIMESTAMP
+        order_status : ENUM
+        order_type : ENUM
+        * subtotal : DECIMAL(10,2)
+        tax_amount : DECIMAL(10,2)
+        discount_amount : DECIMAL(10,2)
+        * total_amount : DECIMAL(10,2)
+        payment_method : VARCHAR(50)
+        shipping_address : TEXT
+        notes : TEXT
+        created_at : TIMESTAMP
+        updated_at : TIMESTAMP
+    }
+
+    entity "order_items" {
+        * order_item_id : INT (PK)
+        --
+        * order_id : INT (FK)
+        * product_id : INT (FK)
+        * quantity : INT
+        * unit_price : DECIMAL(10,2)
+        * total_price : DECIMAL(10,2)
+        discount_amount : DECIMAL(10,2)
+        created_at : TIMESTAMP
+    }
+}
+
+' ============================================================================
+' SUPPLIER AND PURCHASING TABLES
+' ============================================================================
+
+package "Supplier & Purchasing" {
+    entity "suppliers" {
+        * supplier_id : INT (PK)
+        --
+        * supplier_name : VARCHAR(255)
+        contact_person : VARCHAR(255)
+        email : VARCHAR(255)
+        phone : VARCHAR(20)
+        address_line1 : VARCHAR(255)
+        address_line2 : VARCHAR(255)
+        city : VARCHAR(100)
+        state : VARCHAR(50)
+        zip_code : VARCHAR(20)
+        country : VARCHAR(50)
+        tax_id : VARCHAR(50)
+        payment_terms : VARCHAR(100)
+        is_active : BOOLEAN
+        created_at : TIMESTAMP
+    }
+
+    entity "product_suppliers" {
+        * product_supplier_id : INT (PK)
+        --
+        * product_id : INT (FK)
+        * supplier_id : INT (FK)
+        supplier_product_code : VARCHAR(100)
+        supplier_cost : DECIMAL(10,2)
+        lead_time_days : INT
+        minimum_order_quantity : INT
+        is_primary_supplier : BOOLEAN
+        is_active : BOOLEAN
+        created_at : TIMESTAMP
+    }
+
+    entity "purchase_orders" {
+        * po_id : INT (PK)
+        --
+        * po_number : VARCHAR(50) (UK)
+        * supplier_id : INT (FK)
+        * store_id : INT (FK)
+        order_date : TIMESTAMP
+        expected_delivery_date : DATE
+        actual_delivery_date : DATE
+        status : ENUM
+        * total_amount : DECIMAL(10,2)
+        notes : TEXT
+        created_at : TIMESTAMP
+        updated_at : TIMESTAMP
+    }
+
+    entity "po_items" {
+        * po_item_id : INT (PK)
+        --
+        * po_id : INT (FK)
+        * product_id : INT (FK)
+        * quantity_ordered : INT
+        quantity_received : INT
+        * unit_cost : DECIMAL(10,2)
+        * total_cost : DECIMAL(10,2)
+        created_at : TIMESTAMP
+    }
+}
+
+' ============================================================================
+' EMPLOYEE AND STAFF TABLES
+' ============================================================================
+
+package "Employee Management" {
+    entity "employees" {
+        * employee_id : INT (PK)
+        --
+        * employee_number : VARCHAR(50) (UK)
+        * first_name : VARCHAR(100)
+        * last_name : VARCHAR(100)
+        email : VARCHAR(255) (UK)
+        phone : VARCHAR(20)
+        * hire_date : DATE
+        termination_date : DATE
+        position : VARCHAR(100)
+        department : VARCHAR(100)
+        store_id : INT (FK)
+        manager_id : INT (FK)
+        is_active : BOOLEAN
+        created_at : TIMESTAMP
+        updated_at : TIMESTAMP
+    }
+
+    entity "employee_skills" {
+        * skill_id : INT (PK)
+        --
+        * skill_name : VARCHAR(100)
+        description : TEXT
+        is_active : BOOLEAN
+        created_at : TIMESTAMP
+    }
+
+    entity "employee_skill_assignments" {
+        * assignment_id : INT (PK)
+        --
+        * employee_id : INT (FK)
+        * skill_id : INT (FK)
+        proficiency_level : ENUM
+        certification_date : DATE
+        expiry_date : DATE
+        is_active : BOOLEAN
+        created_at : TIMESTAMP
+    }
+}
+
+' ============================================================================
+' PROMOTIONS AND MARKETING TABLES
+' ============================================================================
+
+package "Promotions & Marketing" {
+    entity "promotions" {
+        * promotion_id : INT (PK)
+        --
+        * promotion_name : VARCHAR(255)
+        description : TEXT
+        * promotion_type : ENUM
+        discount_percentage : DECIMAL(5,2)
+        discount_amount : DECIMAL(10,2)
+        * start_date : DATE
+        * end_date : DATE
+        is_active : BOOLEAN
+        created_at : TIMESTAMP
+    }
+
+    entity "product_promotions" {
+        * product_promotion_id : INT (PK)
+        --
+        * promotion_id : INT (FK)
+        * product_id : INT (FK)
+        is_active : BOOLEAN
+        created_at : TIMESTAMP
+    }
+}
+
+' ============================================================================
+' ANALYTICS AND REPORTING TABLES
+' ============================================================================
+
+package "Analytics & Reporting" {
+    entity "sales_analytics" {
+        * analytics_id : INT (PK)
+        --
+        * date : DATE
+        * store_id : INT (FK)
+        * product_id : INT (FK)
+        quantity_sold : INT
+        revenue : DECIMAL(12,2)
+        cost_of_goods : DECIMAL(12,2)
+        gross_profit : DECIMAL(12,2)
+        created_at : TIMESTAMP
+    }
+
+    entity "customer_analytics" {
+        * customer_analytics_id : INT (PK)
+        --
+        * customer_id : INT (FK)
+        total_orders : INT
+        total_spent : DECIMAL(12,2)
+        average_order_value : DECIMAL(10,2)
+        last_order_date : DATE
+        first_order_date : DATE
+        loyalty_tier : VARCHAR(50)
+        created_at : TIMESTAMP
+        updated_at : TIMESTAMP
+    }
+}
+
+' ============================================================================
+' AUDIT AND LOGGING TABLES
+' ============================================================================
+
+package "Audit & Logging" {
+    entity "audit_log" {
+        * audit_id : INT (PK)
+        --
+        * table_name : VARCHAR(100)
+        * record_id : INT
+        * action_type : ENUM
+        old_values : JSON
+        new_values : JSON
+        user_id : INT
+        timestamp : TIMESTAMP
+    }
+
+    entity "system_logs" {
+        * log_id : INT (PK)
+        --
+        * log_level : ENUM
+        * message : TEXT
+        source : VARCHAR(100)
+        user_id : INT
+        ip_address : VARCHAR(45)
+        timestamp : TIMESTAMP
+    }
+}
+
+' ============================================================================
+' RELATIONSHIPS
+' ============================================================================
+
+' Core Entity Relationships
+products }o--|| brands : "belongs to"
+products }o--|| categories : "categorized as"
+products }o--|| subcategories : "subcategorized as"
+categories }o--|| categories : "parent category"
+subcategories }o--|| categories : "belongs to"
+breeds }o--|| pet_types : "belongs to"
+
+' Inventory & Pricing Relationships
+inventory }o--|| products : "tracks"
+inventory }o--|| stores : "located at"
+product_pricing }o--|| products : "prices"
+product_pricing }o--|| stores : "sold at"
+
+' Store Relationships
+store_departments }o--|| stores : "part of"
+
+' Customer & Sales Relationships
+customer_pets }o--|| customers : "owned by"
+customer_pets }o--|| pet_types : "type"
+customer_pets }o--|| breeds : "breed"
+orders }o--|| customers : "placed by"
+orders }o--|| stores : "fulfilled at"
+order_items }o--|| orders : "part of"
+order_items }o--|| products : "contains"
+
+' Supplier & Purchasing Relationships
+product_suppliers }o--|| products : "supplied by"
+product_suppliers }o--|| suppliers : "supplies"
+purchase_orders }o--|| suppliers : "ordered from"
+purchase_orders }o--|| stores : "ordered by"
+po_items }o--|| purchase_orders : "part of"
+po_items }o--|| products : "contains"
+
+' Employee Relationships
+employees }o--|| stores : "works at"
+employees }o--|| employees : "managed by"
+employee_skill_assignments }o--|| employees : "has"
+employee_skill_assignments }o--|| employee_skills : "skill"
+
+' Promotions Relationships
+product_promotions }o--|| promotions : "applies"
+product_promotions }o--|| products : "promoted"
+
+' Analytics Relationships
+sales_analytics }o--|| stores : "at store"
+sales_analytics }o--|| products : "for product"
+customer_analytics }o--|| customers : "for customer"
+
+' ============================================================================
+' NOTES AND COMMENTS
+' ============================================================================
+
+note top of products
+    Core product catalog with
+    SKU, name, brand, category,
+    and physical attributes
+end note
+
+note top of customers
+    Customer profiles with
+    loyalty program support
+    and contact information
+end note
+
+note top of orders
+    Sales transactions with
+    multiple order types and
+    status tracking
+end note
+
+note top of inventory
+    Real-time inventory tracking
+    across all stores with
+    reorder point management
+end note
+
+note top of sales_analytics
+    Daily aggregated sales data
+    for reporting and analysis
+end note
+
+note top of audit_log
+    Complete audit trail for
+    data integrity and compliance
+end note
+
+@enduml 
